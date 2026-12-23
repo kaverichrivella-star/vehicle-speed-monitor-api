@@ -1,0 +1,99 @@
+{
+  "info": {
+    "_postman_id": "4b6076f4-cbe8-4ed8-9d3e-83af98fe3f87",
+    "name": "WAHA WhatsApp API Integration",
+    "description": "Local WAHA session and text-message checks. Send Text can deliver a real WhatsApp message.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:3000" },
+    { "key": "apiKey", "value": "replace-with-local-api-key" },
+    { "key": "session", "value": "default" },
+    { "key": "chatId", "value": "15551234567@c.us" },
+    { "key": "text", "value": "Hello from Postman" }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      { "key": "key", "value": "X-Api-Key", "type": "string" },
+      { "key": "value", "value": "{{apiKey}}", "type": "string" },
+      { "key": "in", "value": "header", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "List sessions",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/sessions"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is a JSON array of session objects', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body).to.be.an('array');",
+              "  body.forEach(function (session) { pm.expect(session).to.be.an('object'); });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Start session",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{session}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/sessions/start"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Successful 2xx response', function () { pm.expect(pm.response.code).to.be.within(200, 299); });",
+              "pm.test('Response is a JSON object', function () { pm.expect(pm.response.json()).to.be.an('object'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Send text",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"session\": \"{{session}}\",\n  \"chatId\": \"{{chatId}}\",\n  \"text\": \"{{text}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/sendText"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Successful 2xx response', function () { pm.expect(pm.response.code).to.be.within(200, 299); });",
+              "pm.test('Response is a JSON object', function () { pm.expect(pm.response.json()).to.be.an('object'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
